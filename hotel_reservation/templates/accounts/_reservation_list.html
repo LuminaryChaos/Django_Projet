@@ -1,0 +1,60 @@
+{% if list %}
+<div class="row g-4">
+    {% for res in list %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm reservation-card">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-2 text-center">
+                        {% if res.room.get_primary_photo %}
+                        <img src="{{ res.room.get_primary_photo.image.url }}" class="rounded-3 w-100" style="height:80px;object-fit:cover;" alt="{{ res.room.name }}">
+                        {% else %}
+                        <div class="rounded-3 bg-light d-flex align-items-center justify-content-center" style="height:80px;">
+                            <i class="fas fa-hotel text-muted fa-2x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-5">
+                        <h6 class="fw-bold mb-1">{{ res.room.name }}</h6>
+                        <p class="text-muted small mb-1">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ res.room.location }}
+                        </p>
+                        <p class="text-muted small mb-0">
+                            <i class="fas fa-calendar me-1"></i>{{ res.check_in|date:"d M Y" }} → {{ res.check_out|date:"d M Y" }}
+                            &nbsp;·&nbsp;<strong>{{ res.num_nights }} night{{ res.num_nights|pluralize }}</strong>
+                        </p>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <span class="badge
+                            {% if res.status == 'confirmed' %}bg-success
+                            {% elif res.status == 'pending' %}bg-warning text-dark
+                            {% elif res.status == 'cancelled' or res.status == 'rejected' %}bg-danger
+                            {% elif res.status == 'completed' %}bg-info
+                            {% endif %} px-3 py-2">
+                            {{ res.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="col-md-1 text-center fw-bold text-primary">
+                        ${{ res.total_price }}
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <a href="{% url 'reservations:detail' res.reference %}" class="btn btn-outline-primary btn-sm me-1">View</a>
+                        {% if res.can_review and not res.review %}
+                        <a href="{% url 'reviews:submit' res.reference %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-star me-1"></i>Review
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+    <p class="text-muted">No reservations in this category.</p>
+    <a href="{% url 'rooms:list' %}" class="btn btn-primary">Browse Rooms</a>
+</div>
+{% endif %}

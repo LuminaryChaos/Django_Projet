@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In – HotelReserve{% endblock %}
+
+{% block content %}
+<section class="auth-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="auth-card card">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-5">
+                            <div class="auth-icon mb-3"><i class="fas fa-sign-in-alt fa-2x"></i></div>
+                            <h2 class="fw-bold" style="letter-spacing:-0.02em">Welcome Back</h2>
+                            <p class="text-muted">Sign in to your HotelReserve account</p>
+                        </div>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {% if request.GET.next %}
+                            <input type="hidden" name="next" value="{{ request.GET.next }}">
+                            {% endif %}
+                            <div class="mb-3">
+                                <label class="form-label fw-medium small">Username</label>
+                                {{ form.username }}
+                                {% if form.username.errors %}<div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-medium small">Password</label>
+                                {{ form.password }}
+                                {% if form.password.errors %}<div class="invalid-feedback d-block">{{ form.password.errors.0 }}</div>{% endif %}
+                            </div>
+                            {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2 small">{{ form.non_field_errors.0 }}</div>
+                            {% endif %}
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg py-3">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                                </button>
+                            </div>
+                        </form>
+                        <p class="text-center text-muted mt-4 mb-0">
+                            Don't have an account?
+                            <a href="{% url 'accounts:register' %}" style="color:#a5b4fc;font-weight:500">Sign up free</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

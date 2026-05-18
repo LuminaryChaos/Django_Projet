@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}HotelReserve – Find Your Perfect Stay{% endblock %}
+
+{% block content %}
+<!-- ── Hero Section ───────────────────────────────────────────────────────── -->
+<section class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative" style="z-index:2;">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-7 text-white">
+                <p class="hero-tagline mb-2">Premium Hotel & Event Reservations</p>
+                <h1 class="display-3 fw-bold mb-4" style="letter-spacing:-0.03em;">
+                    Discover Your <span class="text-gradient">Perfect</span> Retreat
+                </h1>
+                <p class="lead mb-5 text-white-75">
+                    Book luxury rooms, event venues, and exclusive experiences — all in one place.
+                    Real-time availability, instant confirmation.
+                </p>
+                <a href="{% url 'rooms:list' %}" class="btn btn-primary btn-lg px-5 py-3 me-3">
+                    <i class="fas fa-search me-2"></i>Browse Rooms
+                </a>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4 py-3">
+                    <i class="fas fa-user-plus me-2"></i>Sign Up Free
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Search Card -->
+        <div class="quick-search-card card shadow-lg mt-4">
+            <div class="card-body p-4">
+                <form method="get" action="{% url 'rooms:list' %}" class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold small"><i class="fas fa-map-marker-alt me-1 text-primary"></i>Destination</label>
+                        <input type="text" name="location" class="form-control form-control-lg" placeholder="City or hotel name">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small"><i class="fas fa-calendar-alt me-1 text-primary"></i>Check-in</label>
+                        <input type="date" name="check_in" class="form-control form-control-lg">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small"><i class="fas fa-calendar-alt me-1 text-primary"></i>Check-out</label>
+                        <input type="date" name="check_out" class="form-control form-control-lg">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold small"><i class="fas fa-users me-1 text-primary"></i>Guests</label>
+                        <input type="number" name="guests" class="form-control form-control-lg" value="1" min="1" max="50">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-search me-2"></i>Search Rooms
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Stats Strip ────────────────────────────────────────────────────────── -->
+<section class="stats-strip py-4" style="background:rgba(0,0,0,0.25);border-top:1px solid rgba(255,255,255,0.08);border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="container">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">500+</span>
+                    <span class="stat-label">Rooms Available</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">10k+</span>
+                    <span class="stat-label">Happy Guests</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Locations</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <span class="stat-number">4.9★</span>
+                    <span class="stat-label">Average Rating</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Featured Rooms ─────────────────────────────────────────────────────── -->
+<section class="py-6">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <p class="section-tagline">Handpicked for You</p>
+            <h2 class="section-title">Featured Rooms & Suites</h2>
+        </div>
+        {% if featured_rooms %}
+        <div class="row g-4">
+            {% for room in featured_rooms %}
+            <div class="col-lg-4 col-md-6">
+                <div class="room-card card h-100">
+                    <div class="room-card-img-wrapper">
+                        {% if room.get_primary_photo %}
+                        <img src="{{ room.get_primary_photo.image.url }}" class="card-img-top room-card-img" alt="{{ room.name }}">
+                        {% else %}
+                        <div class="room-card-img room-card-placeholder d-flex align-items-center justify-content-center">
+                            <i class="fas fa-hotel fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="room-type-badge">{{ room.get_room_type_display }}</div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold mb-0">{{ room.name }}</h5>
+                            {% if room.average_rating > 0 %}
+                            <span class="badge rating-badge">
+                                <i class="fas fa-star me-1"></i>{{ room.average_rating }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <p class="text-muted small mb-3">
+                            <i class="fas fa-map-marker-alt me-1 text-primary"></i>{{ room.location }}
+                            &nbsp;·&nbsp;<i class="fas fa-users me-1"></i>{{ room.capacity }} guests
+                        </p>
+                        <p class="card-text text-muted small">{{ room.description|truncatechars:100 }}</p>
+                        <div class="d-flex align-items-center justify-content-between mt-3 pt-3 border-top">
+                            <div>
+                                <span class="price-amount">${{ room.price_per_night }}</span>
+                                <span class="text-muted small"> / night</span>
+                            </div>
+                            <a href="{% url 'rooms:detail' room.slug %}" class="btn btn-primary btn-sm px-3">
+                                View Room <i class="fas fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+            <a href="{% url 'rooms:list' %}" class="btn btn-outline-primary btn-lg px-5">
+                <i class="fas fa-th me-2"></i>View All Rooms
+            </a>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-hotel fa-4x text-muted mb-3"></i>
+            <p class="text-muted">No rooms available yet. Check back soon!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── Features Section ───────────────────────────────────────────────────── -->
+<section class="features-section py-6" style="background:rgba(255,255,255,0.03);">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <p class="section-tagline">Why HotelReserve?</p>
+            <h2 class="section-title">Everything You Need</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card glass text-center p-5">
+                    <div class="feature-icon mb-4"><i class="fas fa-calendar-check fa-2x"></i></div>
+                    <h5 class="fw-bold">Real-time Availability</h5>
+                    <p class="text-muted small">See live availability on an interactive calendar. No double bookings, instant confirmation.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass text-center p-5">
+                    <div class="feature-icon mb-4"><i class="fas fa-shield-alt fa-2x"></i></div>
+                    <h5 class="fw-bold">Secure Booking</h5>
+                    <p class="text-muted small">Your data and payments are handled with bank-level security. Book with complete peace of mind.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass text-center p-5">
+                    <div class="feature-icon mb-4"><i class="fas fa-concierge-bell fa-2x"></i></div>
+                    <h5 class="fw-bold">Premium Add-ons</h5>
+                    <p class="text-muted small">Customize your stay with meals, spa packages, airport transfers, and more.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

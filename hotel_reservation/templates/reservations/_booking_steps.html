@@ -1,0 +1,38 @@
+<!-- Booking Steps Progress Indicator -->
+{% with booking_steps="1,Select,2,Confirm,3,Payment,4,Done" %}
+<div class="booking-steps mb-4">
+    <div class="steps-container d-flex align-items-center justify-content-center gap-0">
+        <!-- Step 1 -->
+        <div class="step-item d-flex flex-column align-items-center">
+            <div class="step-circle {% if current == 1 %}active{% elif current > 1 %}completed{% endif %}">
+                {% if current > 1 %}<i class="fas fa-check"></i>{% else %}1{% endif %}
+            </div>
+            <small class="step-label mt-1 {% if current == 1 %}fw-bold text-primary{% else %}text-muted{% endif %}">Select</small>
+        </div>
+        <div class="step-connector {% if current > 1 %}completed{% endif %}"></div>
+        <!-- Step 2 -->
+        <div class="step-item d-flex flex-column align-items-center">
+            <div class="step-circle {% if current == 2 %}active{% elif current > 2 %}completed{% endif %}">
+                {% if current > 2 %}<i class="fas fa-check"></i>{% else %}2{% endif %}
+            </div>
+            <small class="step-label mt-1 {% if current == 2 %}fw-bold text-primary{% else %}text-muted{% endif %}">Confirm</small>
+        </div>
+        <div class="step-connector {% if current > 2 %}completed{% endif %}"></div>
+        <!-- Step 3 -->
+        <div class="step-item d-flex flex-column align-items-center">
+            <div class="step-circle {% if current == 3 %}active{% elif current > 3 %}completed{% endif %}">
+                {% if current > 3 %}<i class="fas fa-check"></i>{% else %}3{% endif %}
+            </div>
+            <small class="step-label mt-1 {% if current == 3 %}fw-bold text-primary{% else %}text-muted{% endif %}">Payment</small>
+        </div>
+        <div class="step-connector {% if current > 3 %}completed{% endif %}"></div>
+        <!-- Step 4 -->
+        <div class="step-item d-flex flex-column align-items-center">
+            <div class="step-circle {% if current == 4 %}active{% elif current > 4 %}completed{% endif %}">
+                {% if current > 4 %}<i class="fas fa-check"></i>{% else %}4{% endif %}
+            </div>
+            <small class="step-label mt-1 {% if current == 4 %}fw-bold text-primary{% else %}text-muted{% endif %}">Done</small>
+        </div>
+    </div>
+</div>
+{% endwith %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reviews for {{ room.name }} – HotelReserve{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="mb-4">
+            <a href="{% url 'rooms:detail' room.slug %}" class="text-muted small">← Back to {{ room.name }}</a>
+            <h3 class="fw-bold mt-2">Guest Reviews</h3>
+            <p class="text-muted">{{ room.name }} · {{ room.total_reviews }} reviews · {{ room.average_rating }}/5</p>
+        </div>
+        {% if reviews %}
+        {% for review in reviews %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex gap-3 align-items-center">
+                        <div class="reviewer-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:40px;height:40px;">
+                            {{ review.user.first_name|first|default:review.user.username|first|upper }}
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ review.user.first_name|default:review.user.username }}</h6>
+                            <small class="text-muted">{{ review.created_at|date:"M Y" }}</small>
+                        </div>
+                    </div>
+                    <div>
+                        {% for i in "12345" %}
+                        <i class="fas fa-star {% if forloop.counter <= review.rating %}text-warning{% else %}text-muted{% endif %} small"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+                <h6 class="fw-bold mb-2">{{ review.title }}</h6>
+                <p class="text-muted small mb-3">{{ review.body }}</p>
+                <div class="row g-2">
+                    <div class="col-3 text-center">
+                        <div class="small fw-bold">{{ review.cleanliness }}/5</div>
+                        <div class="x-small text-muted">Cleanliness</div>
+                    </div>
+                    <div class="col-3 text-center">
+                        <div class="small fw-bold">{{ review.comfort }}/5</div>
+                        <div class="x-small text-muted">Comfort</div>
+                    </div>
+                    <div class="col-3 text-center">
+                        <div class="small fw-bold">{{ review.location_rating }}/5</div>
+                        <div class="x-small text-muted">Location</div>
+                    </div>
+                    <div class="col-3 text-center">
+                        <div class="small fw-bold">{{ review.value }}/5</div>
+                        <div class="x-small text-muted">Value</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-star fa-4x text-muted mb-3"></i>
+            <p class="text-muted">No reviews yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

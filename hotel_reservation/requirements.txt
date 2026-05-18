@@ -1,0 +1,10 @@
+Django==4.2.9
+mysqlclient==2.2.4
+Pillow==10.2.0
+celery==5.3.6
+redis==5.0.1
+django-celery-beat==2.5.0
+django-crispy-forms==2.1
+crispy-bootstrap5==0.7
+python-decouple==3.8
+django-widget-tweaks==1.5.0

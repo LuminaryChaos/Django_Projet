@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reservation {{ reservation.reference }} – HotelReserve{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h3 class="fw-bold mb-1">Reservation Detail</h3>
+                        <p class="text-muted mb-0 font-monospace">{{ reservation.reference }}</p>
+                    </div>
+                    <span class="badge fs-6
+                        {% if reservation.status == 'confirmed' %}bg-success
+                        {% elif reservation.status == 'pending' %}bg-warning text-dark
+                        {% elif reservation.status == 'cancelled' or reservation.status == 'rejected' %}bg-danger
+                        {% elif reservation.status == 'completed' %}bg-info
+                        {% endif %} px-3 py-2">
+                        {{ reservation.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <h5 class="fw-bold mb-1">{{ reservation.room.name }}</h5>
+                                <p class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1"></i>{{ reservation.room.location }}</p>
+                                <div class="row g-2 small">
+                                    <div class="col-6">
+                                        <span class="text-muted">Check-in:</span><br>
+                                        <strong>{{ reservation.check_in|date:"d M Y" }}</strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted">Check-out:</span><br>
+                                        <strong>{{ reservation.check_out|date:"d M Y" }}</strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted">Duration:</span><br>
+                                        <strong>{{ reservation.num_nights }} night{{ reservation.num_nights|pluralize }}</strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="text-muted">Guests:</span><br>
+                                        <strong>{{ reservation.guests }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <div class="price-display">${{ reservation.total_price }}</div>
+                                <p class="text-muted small">Total paid</p>
+                                {% if reservation.payment %}
+                                <p class="text-muted x-small font-monospace">{{ reservation.payment.transaction_id }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if reservation.add_on_selections.all %}
+                        <hr>
+                        <h6 class="fw-bold small">Add-ons</h6>
+                        {% for sel in reservation.add_on_selections.all %}
+                        <div class="d-flex justify-content-between small">
+                            <span>{{ sel.add_on.name }} ×{{ sel.quantity }}</span>
+                            <span>${{ sel.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        {% if reservation.special_requests %}
+                        <hr>
+                        <h6 class="fw-bold small">Special Requests</h6>
+                        <p class="text-muted small mb-0">{{ reservation.special_requests }}</p>
+                        {% endif %}
+                        {% if reservation.admin_notes %}
+                        <hr>
+                        <h6 class="fw-bold small">Admin Notes</h6>
+                        <p class="text-muted small mb-0">{{ reservation.admin_notes }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <a href="{% url 'accounts:history' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to History
+                    </a>
+                    {% if reservation.status in 'pending confirmed' and reservation.check_in >= today %}
+                    <a href="{% url 'reservations:cancel' reservation.reference %}" class="btn btn-outline-danger">
+                        <i class="fas fa-times-circle me-2"></i>Cancel Reservation
+                    </a>
+                    {% endif %}
+                    {% if reservation.can_review and not reservation.review %}
+                    <a href="{% url 'reviews:submit' reservation.reference %}" class="btn btn-warning">
+                        <i class="fas fa-star me-2"></i>Leave a Review
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

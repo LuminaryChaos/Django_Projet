@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ room.name }} – HotelReserve{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'rooms:list' %}">Rooms</a></li>
+                <li class="breadcrumb-item active">{{ room.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <!-- Left: Photos + Details -->
+            <div class="col-lg-8">
+                <!-- Photo Carousel -->
+                {% if photos %}
+                <div id="roomCarousel" class="carousel slide mb-4 rounded-4 overflow-hidden shadow" data-bs-ride="carousel">
+                    <div class="carousel-indicators">
+                        {% for photo in photos %}
+                        <button type="button" data-bs-target="#roomCarousel" data-bs-slide-to="{{ forloop.counter0 }}" {% if forloop.first %}class="active"{% endif %}></button>
+                        {% endfor %}
+                    </div>
+                    <div class="carousel-inner">
+                        {% for photo in photos %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ photo.image.url }}" class="d-block w-100" style="height:420px;object-fit:cover;" alt="{{ photo.caption|default:room.name }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if photos.count > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#roomCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#roomCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="room-card-placeholder rounded-4 mb-4 d-flex align-items-center justify-content-center" style="height:300px;">
+                    <i class="fas fa-hotel fa-4x text-muted"></i>
+                </div>
+                {% endif %}
+
+                <!-- Room Info -->
+                <div class="mb-4">
+                    <div class="d-flex align-items-start justify-content-between mb-2">
+                        <div>
+                            <span class="badge bg-primary-subtle text-primary mb-2">{{ room.get_room_type_display }}</span>
+                            <h2 class="fw-bold mb-1" style="font-family:'Playfair Display',serif;">{{ room.name }}</h2>
+                        </div>
+                        {% if room.average_rating > 0 %}
+                        <div class="text-center">
+                            <div class="display-rating">{{ room.average_rating }}</div>
+                            <div class="text-muted small">{{ room.total_reviews }} review{{ room.total_reviews|pluralize }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-map-marker-alt me-2 text-primary"></i>{{ room.location }}
+                        &nbsp;·&nbsp;<i class="fas fa-users me-2"></i>Up to {{ room.capacity }} guests
+                        &nbsp;·&nbsp;<i class="fas fa-ruler-combined me-2"></i>{{ room.area_sqm }} m²
+                        &nbsp;·&nbsp;<i class="fas fa-layer-group me-2"></i>Floor {{ room.floor }}
+                    </p>
+                    <p class="lead text-muted">{{ room.description }}</p>
+                </div>
+
+                <!-- Amenities -->
+                {% if amenities %}
+                <div class="mb-5">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-concierge-bell me-2 text-primary"></i>Amenities</h5>
+                    <div class="row g-2">
+                        {% for amenity in amenities %}
+                        <div class="col-6 col-md-4">
+                            <div class="amenity-item d-flex align-items-center gap-2 p-2">
+                                <i class="{{ amenity.icon }} text-primary"></i>
+                                <span class="small">{{ amenity.name }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Availability Calendar -->
+                <div class="mb-5">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-calendar-alt me-2 text-primary"></i>Availability Calendar</h5>
+                    <div class="card border-0 shadow-sm p-3">
+                        <div class="d-flex gap-3 mb-3 small">
+                            <span><span class="legend-dot bg-danger d-inline-block me-1"></span>Booked</span>
+                            <span><span class="legend-dot bg-warning d-inline-block me-1"></span>Pending</span>
+                            <span><span class="legend-dot bg-success d-inline-block me-1"></span>Available</span>
+                        </div>
+                        <div id="availabilityCalendar"></div>
+                    </div>
+                </div>
+
+                <!-- Reviews -->
+                <div class="mb-5">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-star me-2 text-primary"></i>Guest Reviews</h5>
+                    {% if reviews %}
+                    {% for review in reviews %}
+                    <div class="card border-0 shadow-sm mb-3">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex gap-3 align-items-center">
+                                    <div class="reviewer-avatar d-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold">
+                                        {{ review.user.first_name|first|default:review.user.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold">{{ review.user.first_name|default:review.user.username }}</h6>
+                                        <small class="text-muted">{{ review.created_at|date:"M Y" }}</small>
+                                    </div>
+                                </div>
+                                <div class="stars-display">
+                                    {% for i in "12345" %}
+                                    <i class="fas fa-star {% if forloop.counter <= review.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <h6 class="fw-bold mb-2">{{ review.title }}</h6>
+                            <p class="text-muted mb-0 small">{{ review.body }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <a href="{% url 'reviews:room_reviews' room.slug %}" class="btn btn-outline-primary btn-sm">View all reviews</a>
+                    {% else %}
+                    <p class="text-muted">No reviews yet. Be the first to review!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: Booking Widget -->
+            <div class="col-lg-4">
+                <div class="booking-widget card border-0 shadow-lg sticky-top" style="top:80px;">
+                    <div class="card-header bg-primary text-white p-4 border-0 rounded-top-4">
+                        <div class="d-flex align-items-baseline gap-2">
+                            <span class="fs-2 fw-bold">${{ room.price_per_night }}</span>
+                            <span class="opacity-75">/ night</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if user.is_authenticated %}
+                        <form action="{% url 'reservations:booking_step1' room.slug %}" method="get" id="quickBookForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium small">Check-in</label>
+                                <input type="date" name="check_in" class="form-control" value="{{ check_in }}" id="widgetCheckIn">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium small">Check-out</label>
+                                <input type="date" name="check_out" class="form-control" value="{{ check_out }}" id="widgetCheckOut">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-medium small">Guests</label>
+                                <input type="number" name="guests" class="form-control" value="{{ guests }}" min="1" max="{{ room.capacity }}">
+                            </div>
+                            <div class="nights-display mb-3 p-3 bg-light rounded-3 d-none" id="nightsDisplay">
+                                <div class="d-flex justify-content-between small">
+                                    <span id="nightsText"></span>
+                                    <span id="totalText" class="fw-bold"></span>
+                                </div>
+                            </div>
+                            <div class="d-grid">
+                                <a href="{% url 'reservations:booking_step1' room.slug %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}"
+                                   class="btn btn-primary btn-lg">
+                                    <i class="fas fa-calendar-check me-2"></i>Book Now
+                                </a>
+                            </div>
+                        </form>
+                        {% else %}
+                        <p class="text-muted small text-center mb-3">Sign in to book this room</p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'accounts:login' %}?next={% url 'rooms:detail' room.slug %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Sign In to Book
+                            </a>
+                            <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary">Create Account</a>
+                        </div>
+                        {% endif %}
+                        <hr>
+                        <ul class="list-unstyled small text-muted">
+                            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Free cancellation available</li>
+                            <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Instant confirmation</li>
+                            <li><i class="fas fa-check text-success me-2"></i>No hidden fees</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const AVAILABILITY_URL = "{% url 'rooms:availability_api' room.id %}";
+</script>
+<script src="{% static 'js/calendar.js' %}"></script>
+<script>
+// Quick price preview
+const checkIn = document.getElementById('widgetCheckIn');
+const checkOut = document.getElementById('widgetCheckOut');
+const nightsDisplay = document.getElementById('nightsDisplay');
+const pricePerNight = {{ room.price_per_night }};
+
+function updateNightsDisplay() {
+    if (checkIn && checkOut && checkIn.value && checkOut.value) {
+        const in_ = new Date(checkIn.value);
+        const out_ = new Date(checkOut.value);
+        const nights = Math.round((out_ - in_) / 86400000);
+        if (nights > 0) {
+            document.getElementById('nightsText').textContent = nights + ' night' + (nights > 1 ? 's' : '');
+            document.getElementById('totalText').textContent = '$' + (nights * pricePerNight).toFixed(2);
+            nightsDisplay.classList.remove('d-none');
+        } else {
+            nightsDisplay.classList.add('d-none');
+        }
+    }
+}
+if (checkIn) checkIn.addEventListener('change', updateNightsDisplay);
+if (checkOut) checkOut.addEventListener('change', updateNightsDisplay);
+updateNightsDisplay();
+</script>
+{% endblock %}

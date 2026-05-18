@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Booking Confirmed – HotelReserve{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <!-- Success Header -->
+                <div class="text-center mb-5">
+                    <div class="confirmation-icon mb-4">
+                        <i class="fas fa-check-circle fa-5x text-success"></i>
+                    </div>
+                    <h2 class="fw-bold" style="font-family:'Playfair Display',serif;">Booking Confirmed!</h2>
+                    <p class="text-muted">A confirmation email has been sent to <strong>{{ request.user.email }}</strong></p>
+                </div>
+
+                <!-- Booking Detail Card -->
+                <div class="card border-0 shadow-lg mb-4">
+                    <div class="card-header bg-success text-white p-4 border-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0 opacity-75">Booking Reference</h6>
+                                <h4 class="fw-bold mb-0 font-monospace">{{ reservation.reference }}</h4>
+                            </div>
+                            <span class="badge bg-white text-success fw-bold px-3 py-2">{{ reservation.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-muted text-uppercase small mb-2">Room</h6>
+                                <p class="fw-bold mb-1">{{ reservation.room.name }}</p>
+                                <p class="text-muted small"><i class="fas fa-map-marker-alt me-1"></i>{{ reservation.room.location }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-muted text-uppercase small mb-2">Guest</h6>
+                                <p class="fw-bold mb-1">{{ reservation.user.get_full_name|default:reservation.user.username }}</p>
+                                <p class="text-muted small">{{ reservation.guests }} guest{{ reservation.guests|pluralize }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-muted text-uppercase small mb-2">Check-in</h6>
+                                <p class="fw-bold mb-0">{{ reservation.check_in|date:"l, d F Y" }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold text-muted text-uppercase small mb-2">Check-out</h6>
+                                <p class="fw-bold mb-0">{{ reservation.check_out|date:"l, d F Y" }}</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <!-- Add-ons -->
+                        {% if reservation.add_on_selections.all %}
+                        <h6 class="fw-bold mb-3">Add-ons</h6>
+                        {% for sel in reservation.add_on_selections.all %}
+                        <div class="d-flex justify-content-between mb-1 small">
+                            <span>{{ sel.add_on.name }} ×{{ sel.quantity }}</span>
+                            <span>${{ sel.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                        <hr>
+                        {% endif %}
+                        <!-- Total -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold fs-5">Total Paid</span>
+                            <span class="fw-bold fs-4 text-success">${{ reservation.total_price }}</span>
+                        </div>
+                        {% if reservation.payment %}
+                        <p class="text-muted small mt-1 mb-0">
+                            Transaction: <span class="font-monospace">{{ reservation.payment.transaction_id }}</span>
+                        </p>
+                        {% endif %}
+                        {% if reservation.special_requests %}
+                        <hr>
+                        <h6 class="fw-bold small text-muted">Special Requests</h6>
+                        <p class="small mb-0">{{ reservation.special_requests }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{% url 'accounts:history' %}" class="btn btn-outline-primary px-4">
+                        <i class="fas fa-list me-2"></i>My Reservations
+                    </a>
+                    <a href="{% url 'rooms:list' %}" class="btn btn-primary px-4">
+                        <i class="fas fa-search me-2"></i>Browse More Rooms
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Rooms – HotelReserve{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Filter Sidebar -->
+            <div class="col-lg-3">
+                <div class="card border-0 shadow-sm p-4 sticky-top" style="top:80px;">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-sliders-h me-2 text-primary"></i>Filters</h5>
+                    <form method="get">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Destination</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Check-in</label>
+                            {{ form.check_in }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Check-out</label>
+                            {{ form.check_out }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Guests</label>
+                            {{ form.guests }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Room Type</label>
+                            {{ form.room_type }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Min Price ($/night)</label>
+                            {{ form.price_min }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium small">Max Price ($/night)</label>
+                            {{ form.price_max }}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium small">Sort By</label>
+                            {{ form.sort }}
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i>Apply Filters
+                            </button>
+                            <a href="{% url 'rooms:list' %}" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Room List -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-0">Available Rooms</h4>
+                        <p class="text-muted small mb-0">{{ total_count }} room{{ total_count|pluralize }} found</p>
+                    </div>
+                </div>
+                {% if rooms %}
+                <div class="row g-4">
+                    {% for room in rooms %}
+                    <div class="col-md-6 col-xl-4">
+                        <div class="room-card card h-100 border-0 shadow-sm">
+                            <div class="room-card-img-wrapper">
+                                {% if room.get_primary_photo %}
+                                <img src="{{ room.get_primary_photo.image.url }}" class="card-img-top room-card-img" alt="{{ room.name }}">
+                                {% else %}
+                                <div class="room-card-img room-card-placeholder d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-hotel fa-3x text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div class="room-type-badge">{{ room.get_room_type_display }}</div>
+                                {% if room.average_rating > 0 %}
+                                <div class="room-rating-badge">
+                                    <i class="fas fa-star me-1"></i>{{ room.average_rating }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body p-3">
+                                <h6 class="fw-bold mb-1">{{ room.name }}</h6>
+                                <p class="text-muted x-small mb-2">
+                                    <i class="fas fa-map-marker-alt me-1 text-primary"></i>{{ room.location }}
+                                    &nbsp;·&nbsp;<i class="fas fa-users me-1"></i>{{ room.capacity }}
+                                </p>
+                                <p class="text-muted small mb-3">{{ room.description|truncatechars:80 }}</p>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <span class="fw-bold text-primary">${{ room.price_per_night }}</span>
+                                        <span class="text-muted x-small">/night</span>
+                                    </div>
+                                    <a href="{% url 'rooms:detail' room.slug %}{% if check_in %}?check_in={{ check_in }}&check_out={{ check_out }}{% endif %}" class="btn btn-primary btn-sm">
+                                        Book Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                    <h5 class="fw-bold text-muted">No rooms match your search</h5>
+                    <p class="text-muted">Try adjusting your filters or dates.</p>
+                    <a href="{% url 'rooms:list' %}" class="btn btn-outline-primary">Clear Filters</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

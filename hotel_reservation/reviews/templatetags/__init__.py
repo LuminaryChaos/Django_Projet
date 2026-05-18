@@ -1,0 +1,1 @@
+# filepath: c:\Users\Dell\Desktop\Motel\hotel_reservation\reviews\templatetags\__init__.py
